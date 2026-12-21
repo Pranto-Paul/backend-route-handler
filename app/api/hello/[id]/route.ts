@@ -1,7 +1,8 @@
+import { NextRequest } from "next/server";
 import { users } from "../route";
 
 export async function GET(
-  request: Request,
+  _request: NextRequest,
   ctx: RouteContext<"/api/hello/[id]">,
 ) {
   try {

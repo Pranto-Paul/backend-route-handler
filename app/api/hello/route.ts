@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export let users = [
+export const users = [
   {
     id: 1,
     name: "John Doe",
@@ -21,17 +21,50 @@ export let users = [
   },
 ];
 
-export async function GET() {
+export function filterUsers(
+  sourceUsers: typeof users,
+  name?: string | null,
+  age?: string | null,
+) {
+  let filteredUsers = sourceUsers;
+
+  if (name) {
+    const normalizedName = name.trim().toLocaleLowerCase();
+    if (normalizedName) {
+      filteredUsers = filteredUsers.filter((user) =>
+        user.name.toLocaleLowerCase().includes(normalizedName),
+      );
+    }
+  }
+
+  if (age) {
+    const parsedAge = Number(age);
+    if (!Number.isNaN(parsedAge)) {
+      filteredUsers = filteredUsers.filter((user) => user.age === parsedAge);
+    }
+  }
+
+  return filteredUsers;
+}
+
+export async function GET(request: NextRequest) {
   try {
+    const searchParams = request.nextUrl.searchParams;
+    const filteredUsers = filterUsers(
+      users,
+      searchParams.get("name"),
+      searchParams.get("age"),
+    );
+
     return NextResponse.json(
       {
         success: true,
-        data: users,
-        total: users.length,
+        data: filteredUsers,
+        total: filteredUsers.length,
       },
       { status: 200 },
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         success: false,
