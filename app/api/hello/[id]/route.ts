@@ -24,3 +24,41 @@ export async function GET(
     return Response.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export async function PUT(
+  request: Request,
+  ctx: RouteContext<"/api/hello/[id]">,
+) {
+  try {
+    const { id } = await ctx.params;
+    const userId = parseInt(id);
+
+    if (Number.isNaN(userId)) {
+      return Response.json({ error: "Invalid user ID" }, { status: 400 });
+    }
+
+    const user = users.find((user) => user.id === userId);
+
+    if (!user) {
+      return Response.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const { name, email, age } = await request.json();
+
+    if (!name || !email || age === undefined) {
+      return Response.json(
+        { error: "Name, email, and age are required" },
+        { status: 400 },
+      );
+    }
+
+    user.name = name;
+    user.email = email;
+    user.age = age;
+
+    return Response.json(user);
+  } catch (error) {
+    console.error(error);
+    return Response.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
