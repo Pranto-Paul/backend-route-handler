@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { users } from "../hello/route";
 
-export async function POST(request: any) {
+export async function POST(request: Request) {
   try {
     const { name, email, age } = await request.json();
     if (!name || !email || !age) {
