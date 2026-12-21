@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-let users = [
+export let users = [
   {
     id: 1,
     name: "John Doe",
